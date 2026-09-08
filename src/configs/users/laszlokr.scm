@@ -148,6 +148,11 @@
      "jq" "ncdu"
      "btop"
      "ripgrep" "curl"
+     "node"
+     "uv"
+     "openssl"
+     "gettext"
+     "libsodium"
 
      ;; virt
      "libvirt" "virt-manager"
@@ -172,6 +177,7 @@
      ;; ~/.opencode/bin binary, which could not run at all on Guix System
      ;; (missing /lib64/ld-linux-x86-64.so.2).
      "opencode"
+     "claude-code"
 
      ;; misc
      "nix"

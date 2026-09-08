@@ -26,7 +26,7 @@ ROOT_MOUNT_POINT=/mnt
 
 VERSION=latest
 
-SUBSTITUTE_URLS=--substitute-urls='https://bordeaux.guix.gnu.org https://substitutes.nonguix.org'
+SUBSTITUTE_URLS=--substitute-urls='https://bordeaux.guix.gnu.org'
 
 repl:
 	${GUIX} repl -L ../tests \
@@ -34,8 +34,8 @@ repl:
 
 box/home/build: guix
 	RDE_TARGET=box-home ${GUIX} home \
+	${SUBSTITUTE_URLS} \
 	--fallback \
-	--no-substitutes \
 	build ${CONFIGS}
 
 box/home/reconfigure: guix
