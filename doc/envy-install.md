@@ -16,9 +16,6 @@ USB stick.
 
 ## 1. Before you start
 
-- [ ] **Drive.**  The migration plan gives the Envy box's current 512 GB NVMe
-      and sends the Envy's 1 TB drive to the Reform.  If you still want that,
-      swap the drives first, or you will install twice.
 - [ ] **Repair.**  Do the hinge and bottom-plate work first if it is close,
       since it opens the same case.
 - [ ] **Host name.**  The config says `envy`.  To use another name, change
