@@ -28,7 +28,7 @@ it cannot be recreated.  Plug in the backup stick, then:
 
 ```sh
 KEY=D36160BF5AC4A0042A135EFE3EED170AF050DEB7
-B=/media/$USER/BACKUP/shuttle          # adjust to where the stick is mounted
+B=/media/$USER/BACKUP/envy          # adjust to where the stick is mounted
 mkdir -p "$B"
 
 gpg --list-secret-keys --keyid-format long
