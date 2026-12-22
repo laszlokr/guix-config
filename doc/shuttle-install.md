@@ -274,6 +274,17 @@ make shuttle/home/reconfigure
 git add src/configs/hosts/shuttle.scm && git commit -S -m "hosts/shuttle: real disk UUIDs"
 ```
 
+To SSH into the laptop, add the public key of each machine you connect from.
+The server accepts keys only, and the fresh system has none:
+
+```sh
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+cat /path/to/other-machine.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+```
+
+If `authorized_keys` is in your backup, copying that file back is enough.
+
 Copy the rest back from `box:envy-backup/` as you need it, and keep that copy
 until you have used the new system for a while.
 
