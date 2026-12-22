@@ -1,4 +1,4 @@
-(define-module (configs hosts envy)
+(define-module (configs hosts shuttle)
   #:use-module (gnu bootloader)
   #:use-module (gnu bootloader grub)
   #:use-module (gnu services)
@@ -14,7 +14,7 @@
 ;;; HP Envy x360 15-eu, full Guix System.  Replaces the old
 ;;; Manjaro/Pop!_OS install that `mintsystem' stood for.
 ;;;
-;;; See doc/envy-install.md for the partitioning and install procedure this
+;;; See doc/shuttle-install.md for the partitioning and install procedure this
 ;;; definition matches.
 
 
@@ -39,18 +39,18 @@
 ;; before the disk exists; `guix system init' run as root refuses to install
 ;; them, because it looks every UUID up on the real devices first.
 
-(define %envy-efi-uuid
+(define %shuttle-efi-uuid
   ;; blkid -s UUID -o value /dev/nvme0n1p1
   (uuid "0000-0001" 'fat32))
 
-(define %envy-luks-uuid
+(define %shuttle-luks-uuid
   ;; cryptsetup luksUUID /dev/nvme0n1p2 -- the container, not the Btrfs in it
   (uuid "00000000-0000-0000-0000-000000000002"))
 
-(define envy-mapped-devices
+(define shuttle-mapped-devices
   (list
    (mapped-device
-    (source %envy-luks-uuid)
+    (source %shuttle-luks-uuid)
     (target "cryptroot")
     (type luks-device-mapping))))
 
@@ -58,7 +58,7 @@
 ;; subvolume, so every entry carries the same ones.  The swap file is exempt:
 ;; `btrfs filesystem mkswapfile' marks it no-copy-on-write, which also turns
 ;; compression off for it.
-(define* (envy-subvolume name mount-point #:key needed-for-boot?)
+(define* (shuttle-subvolume name mount-point #:key needed-for-boot?)
   (file-system
    (mount-point mount-point)
    (device "/dev/mapper/cryptroot")
@@ -66,29 +66,29 @@
    (flags '(no-atime))
    (options (string-append "subvol=" name ",compress=zstd"))
    (needed-for-boot? needed-for-boot?)
-   (dependencies envy-mapped-devices)))
+   (dependencies shuttle-mapped-devices)))
 
-(define envy-swap-file-system
-  (envy-subvolume "@swap" "/swap"))
+(define shuttle-swap-file-system
+  (shuttle-subvolume "@swap" "/swap"))
 
-(define envy-file-systems
+(define shuttle-file-systems
   (list
-   (envy-subvolume "@" "/")
-   (envy-subvolume "@gnu" "/gnu" #:needed-for-boot? #t)
-   (envy-subvolume "@home" "/home")
-   (envy-subvolume "@log" "/var/log")
-   (envy-subvolume "@snapshots" "/.snapshots")
-   envy-swap-file-system
+   (shuttle-subvolume "@" "/")
+   (shuttle-subvolume "@gnu" "/gnu" #:needed-for-boot? #t)
+   (shuttle-subvolume "@home" "/home")
+   (shuttle-subvolume "@log" "/var/log")
+   (shuttle-subvolume "@snapshots" "/.snapshots")
+   shuttle-swap-file-system
    (file-system
     (mount-point "/boot/efi")
-    (device %envy-efi-uuid)
+    (device %shuttle-efi-uuid)
     (type "vfat"))))
 
-(define envy-swap-devices
+(define shuttle-swap-devices
   (list
    (swap-space
     (target "/swap/swapfile")
-    (dependencies (list envy-swap-file-system)))))
+    (dependencies (list shuttle-swap-file-system)))))
 
 
 ;;; Bootloader
@@ -98,10 +98,10 @@
 ;; installer names the modules it needs explicitly.  The list here has btrfs
 ;; where box has ext2.  See doc/box-bootloader.md.
 
-(define %envy-grub-modules
+(define %shuttle-grub-modules
   "cryptodisk luks2 pbkdf2 gcry_rijndael gcry_sha256 gcry_sha512 btrfs part_gpt")
 
-(define install-grub-efi/envy
+(define install-grub-efi/shuttle
   #~(lambda (bootloader efi-dir mount-point)
       ;; Nothing useful to do when generating a disk image.
       (when efi-dir
@@ -114,31 +114,31 @@
           (invoke/quiet grub-install "--bootloader-id=Guix"
                         "--boot-directory" install-dir
                         "--efi-directory" target-esp
-                        (string-append "--modules=" #$%envy-grub-modules))))))
+                        (string-append "--modules=" #$%shuttle-grub-modules))))))
 
-(define envy-bootloader-configuration
+(define shuttle-bootloader-configuration
   (bootloader-configuration
    (bootloader
     (bootloader
      (inherit grub-efi-bootloader)
      (name 'grub-efi-cryptodisk)
-     (installer install-grub-efi/envy)))
+     (installer install-grub-efi/shuttle)))
    (targets (list "/boot/efi"))))
 
 
 ;;; Host-specific features
 
-(define-public %envy-features
+(define-public %shuttle-features
   (list
    (feature-host-info
-    #:host-name "envy"
+    #:host-name "shuttle"
     #:timezone "Europe/Zurich")
    (feature-bootloader
-    #:bootloader-configuration envy-bootloader-configuration)
+    #:bootloader-configuration shuttle-bootloader-configuration)
    (feature-file-systems
-    #:file-systems envy-file-systems
-    #:mapped-devices envy-mapped-devices
-    #:swap-devices envy-swap-devices)
+    #:file-systems shuttle-file-systems
+    #:mapped-devices shuttle-mapped-devices
+    #:swap-devices shuttle-swap-devices)
    (feature-custom-services
     #:system-services
     (list

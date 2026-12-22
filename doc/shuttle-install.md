@@ -1,13 +1,13 @@
 # Installing Guix System on the HP Envy
 
 Target: HP Envy x360 15-eu, x86_64, UEFI.
-End state: Guix System (`hosts/envy.scm`) on Btrfs inside LUKS2, with the old
+End state: Guix System (`hosts/shuttle.scm`) on Btrfs inside LUKS2, with the old
 Manjaro and Pop!_OS partitions gone.
 
 What was tested (22 December 2026, in a UEFI virtual machine with the channel
 pins of that date): the installer image, the partitioning in step 5, and an
 install and boot of a small system using this host's exact disk and bootloader
-definitions.  The full `envy` system was built but not booted.  Nothing has run
+definitions.  The full `shuttle` system was built but not booted.  Nothing has run
 on the Envy itself yet, so Wi-Fi, graphics and suspend are still open.
 
 Nothing is destroyed before step 5.  Steps marked **[box]** run on `box`,
@@ -18,8 +18,6 @@ USB stick.
 
 - [ ] **Repair.**  Do the hinge and bottom-plate work first if it is close,
       since it opens the same case.
-- [ ] **Host name.**  The config says `envy`.  To use another name, change
-      `#:host-name` in `src/configs/hosts/envy.scm`.
 - [ ] **Two USB sticks**: one for the installer (it is erased), one for the
       offline key backup.
 
@@ -30,7 +28,7 @@ it cannot be recreated.  Plug in the backup stick, then:
 
 ```sh
 KEY=D36160BF5AC4A0042A135EFE3EED170AF050DEB7
-B=/media/$USER/BACKUP/envy          # adjust to where the stick is mounted
+B=/media/$USER/BACKUP/shuttle          # adjust to where the stick is mounted
 mkdir -p "$B"
 
 gpg --list-secret-keys --keyid-format long
@@ -102,7 +100,7 @@ Build the Envy's system on box at the same time.  It checks the config, and the
 installer can then fetch the result over your network instead of building it:
 
 ```sh
-make envy/system/build
+make shuttle/system/build
 ```
 
 ## 4. Write the stick and boot it **[box]**
@@ -136,7 +134,7 @@ Installing over SSH from box lets you paste the commands below:
 ```sh
 passwd                    # a temporary root password for the installer
 herd start ssh-daemon
-ip -brief address         # then, on box: ssh root@ENVY_IP
+ip -brief address         # then, on box: ssh root@SHUTTLE_IP
 ```
 
 ## 5. Partition — this erases the drive **[usb]**
@@ -202,7 +200,7 @@ cd guix-config
 EFI=$(blkid -s UUID -o value ${D}p1)
 LUKS=$(cryptsetup luksUUID ${D}p2)
 sed -i "s/0000-0001/$EFI/; s/00000000-0000-0000-0000-000000000002/$LUKS/" \
-    src/configs/hosts/envy.scm
+    src/configs/hosts/shuttle.scm
 git diff
 ```
 
@@ -227,7 +225,7 @@ S="--substitute-urls='http://BOX_IP:3001 https://bordeaux.guix.gnu.org https://s
 Then:
 
 ```sh
-make envy/system/init ${S:+ENVY_SUBSTITUTE_URLS="$S" PULL_EXTRA_OPTIONS="$S"}
+make shuttle/system/init ${S:+SHUTTLE_SUBSTITUTE_URLS="$S" PULL_EXTRA_OPTIONS="$S"}
 ```
 
 The first part, fetching the pinned channels, is quiet and slow.  If it stops
@@ -267,8 +265,8 @@ gpg --import /path/to/stick/envy/gpg-secret.asc
 gpg --import-ownertrust /path/to/stick/envy/gpg-ownertrust.txt
 
 cd ~/guix-config
-make envy/home/reconfigure
-git add src/configs/hosts/envy.scm && git commit -S -m "hosts/envy: real disk UUIDs"
+make shuttle/home/reconfigure
+git add src/configs/hosts/shuttle.scm && git commit -S -m "hosts/shuttle: real disk UUIDs"
 ```
 
 Copy the rest back from `box:envy-backup/` as you need it, and keep that copy
