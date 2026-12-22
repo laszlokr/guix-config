@@ -8,7 +8,9 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
   #:use-module (ice-9 match)
+  #:use-module (configs hardening)
   #:use-module (configs hosts box)
+  #:use-module (configs hosts shuttle)
   ;; #:use-module (configs hosts mintsystem)  ;; uncomment after filling in UUIDs
   #:use-module (configs hosts reform)
   #:use-module (configs users laszlokr))
@@ -109,6 +111,28 @@
    (fix-feature-loader
     (rde-config-home-environment box-config))))
 
+;; shuttle — HP Envy x360 15-eu laptop, runs full Guix system.  Root is Btrfs, so
+;; it keeps feature-podman's btrfs storage driver and does not need
+;; fix-podman-storage-driver.
+(define-public shuttle-config
+  (rde-config
+   (features
+    (append
+     %shuttle-features
+     (list (feature-hardened-kernel))
+     (remove (lambda (f) (eq? 'kernel (feature-name f)))
+             %laszlokr-features)))))
+
+;; See hardening.scm.  Port 22 is the SSH server declared in hosts/shuttle.scm.
+(define-public shuttle-os
+  (harden-operating-system
+   (rde-config-operating-system shuttle-config)
+   #:tcp-ports '(22)))
+
+(define-public shuttle-he
+  (fix-feature-loader
+   (rde-config-home-environment shuttle-config)))
+
 ;; reform — MNT Reform with a Banana Pi CM4 module (A311D, aarch64),
 ;; full Guix system on NVMe.  Same feature set as the other hosts; only the
 ;; hardware bits differ.
@@ -204,6 +228,8 @@
     (match rde-target
       ("box-home" box-he)
       ("box-system" box-os)
+      ("shuttle-home" shuttle-he)
+      ("shuttle-system" shuttle-os)
       ("reform-home" reform-he)
       ("reform-system" reform-os)
       ;; ("mintsystem-home" mintsystem-he)

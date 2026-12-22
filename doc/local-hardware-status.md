@@ -13,17 +13,19 @@ Status legend: `[ ]` not started · `[~]` in progress/blocked · `[x]` done.
 - [ ] 3. HP Envy repair (dust, hinge, bottom-plate/chassis)
 - [ ] 4. Reform webcam/mic purchase, if pursuing Reform-as-daily-driver path
 - [ ] 5. Drive-migration cascade (new NVMe → HX90 → HP Envy → Reform → Pi4 enclosure)
+      — not happening for now (2026-12-22); the Envy keeps its 1 TB drive
 - [ ] 6. `box` storage layout (LVM/mdadm pool across NVMe + 2 SATA bays)
 - [ ] 7. `box` backup job (restic/borgbackup → VPS, scheduled)
 - [ ] 8. Guix rollout: `box.scm` file-systems extension
-- [ ] 8. Guix rollout: HP Envy full Guix System install (new hostname TBD)
+- [~] 8. Guix rollout: HP Envy full Guix System install — config and
+      procedure ready ([shuttle-install.md](shuttle-install.md)), not installed yet
 - [ ] 8. Guix rollout: Pi4 host config + install
 - [ ] 9. Pi4 roles: substitute cache, DNS resolver, monitoring node
 
 ## Blocking decisions (see roadmap doc's "Things to confirm")
 
 - [x] RAM swap-test result known — HX90's 64GB runs fine in the HP Envy
-- [ ] HP Envy new hostname chosen
+- [x] HP Envy new hostname chosen: `shuttle` (2026-12-22)
 - [ ] `box` volume split decided (media / backups / rhizome data)
 - [ ] Rhizome deployment target resolved (VPS vs. `box` locally)
 - [ ] Rhizome local-inference pushback accepted/rejected by the other session
