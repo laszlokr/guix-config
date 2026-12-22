@@ -9,6 +9,7 @@
   #:use-module (srfi srfi-13)
   #:use-module (ice-9 match)
   #:use-module (configs hosts box)
+  #:use-module (configs hosts envy)
   ;; #:use-module (configs hosts mintsystem)  ;; uncomment after filling in UUIDs
   #:use-module (configs hosts reform)
   #:use-module (configs users laszlokr))
@@ -109,6 +110,23 @@
    (fix-feature-loader
     (rde-config-home-environment box-config))))
 
+;; envy — HP Envy x360 15-eu laptop, runs full Guix system.  Root is Btrfs, so
+;; it keeps feature-podman's btrfs storage driver and does not need
+;; fix-podman-storage-driver.
+(define-public envy-config
+  (rde-config
+   (features
+    (append
+     %envy-features
+     %laszlokr-features))))
+
+(define-public envy-os
+  (rde-config-operating-system envy-config))
+
+(define-public envy-he
+  (fix-feature-loader
+   (rde-config-home-environment envy-config)))
+
 ;; reform — MNT Reform with a Banana Pi CM4 module (A311D, aarch64),
 ;; full Guix system on NVMe.  Same feature set as the other hosts; only the
 ;; hardware bits differ.
@@ -204,6 +222,8 @@
     (match rde-target
       ("box-home" box-he)
       ("box-system" box-os)
+      ("envy-home" envy-he)
+      ("envy-system" envy-os)
       ("reform-home" reform-he)
       ("reform-system" reform-os)
       ;; ("mintsystem-home" mintsystem-he)

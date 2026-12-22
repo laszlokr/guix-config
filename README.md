@@ -17,6 +17,7 @@ The workflow implies having all Emacs buffers in new frames in order to utilize 
 | Host       | Device          | Config                                              | Description                               |
 |------------|-----------------|-----------------------------------------------------|-------------------------------------------|
 | box        | Minisforum HX90 | [box](src/configs/hosts/box.scm)                   | Main machine at home, runs full Guix system |
+| envy       | HP Envy x360 15-eu | [envy](src/configs/hosts/envy.scm) | Laptop, full Guix system on Btrfs; see [envy-install.md](doc/envy-install.md) |
 | mintsystem | HP laptop       | [mintsystem](src/configs/hosts/mintsystem.scm)     | HP laptop, runs home environment via Guix |
 | reform     | MNT Reform (Banana Pi CM4, A311D, aarch64) | [reform](src/configs/hosts/reform.scm) | Full Guix system on NVMe; built on `box`, installed with `guix system init` |
 
@@ -30,6 +31,15 @@ make box/system/reconfigure
 
 # box (HX90) — home environment
 make box/home/reconfigure
+
+# USB installer with the regular Linux kernel, from the pinned channels
+make installer/image
+
+# envy (HP Envy x360)
+make envy/system/build
+make envy/system/init             # on the installer, disk mounted at /mnt
+make envy/system/reconfigure
+make envy/home/reconfigure
 
 # mintsystem (HP laptop) — home environment
 make mintsystem/home/reconfigure

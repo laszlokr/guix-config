@@ -16,14 +16,16 @@ Status legend: `[ ]` not started · `[~]` in progress/blocked · `[x]` done.
 - [ ] 6. `box` storage layout (LVM/mdadm pool across NVMe + 2 SATA bays)
 - [ ] 7. `box` backup job (restic/borgbackup → VPS, scheduled)
 - [ ] 8. Guix rollout: `box.scm` file-systems extension
-- [ ] 8. Guix rollout: HP Envy full Guix System install (new hostname TBD)
+- [~] 8. Guix rollout: HP Envy full Guix System install — config and
+      procedure ready ([envy-install.md](envy-install.md)), not installed yet
 - [ ] 8. Guix rollout: Pi4 host config + install
 - [ ] 9. Pi4 roles: substitute cache, DNS resolver, monitoring node
 
 ## Blocking decisions (see roadmap doc's "Things to confirm")
 
 - [x] RAM swap-test result known — HX90's 64GB runs fine in the HP Envy
-- [ ] HP Envy new hostname chosen
+- [~] HP Envy new hostname — `envy` used as the working name, easy to change
+      before the install
 - [ ] `box` volume split decided (media / backups / rhizome data)
 - [ ] Rhizome deployment target resolved (VPS vs. `box` locally)
 - [ ] Rhizome local-inference pushback accepted/rejected by the other session

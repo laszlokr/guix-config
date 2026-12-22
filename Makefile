@@ -227,6 +227,51 @@ reform/weather: guix
 	${GUIX} weather ${REFORM_EMULATED} \
 	linux-libre-arm64-mnt-reform linux-firmware
 
+# envy -- HP Envy x360 laptop, full Guix System on Btrfs.  See
+# doc/envy-install.md for the whole procedure.
+#
+# The kernel comes from nonguix, so its substitute server has to be in the
+# list; without it the kernel is compiled locally.  To fetch from box first,
+# prepend it on the command line:
+#
+#   make envy/system/init ENVY_SUBSTITUTE_URLS="--substitute-urls='http://<box>:3001 https://bordeaux.guix.gnu.org https://substitutes.nonguix.org'"
+ENVY_SUBSTITUTE_URLS=--substitute-urls='https://bordeaux.guix.gnu.org https://ci.guix.gnu.org https://substitutes.nonguix.org'
+
+# Bootable USB image with the regular Linux kernel and firmware.  Prints the
+# store path of the .iso.
+installer/image: guix
+	${GUIX} system image ${ENVY_SUBSTITUTE_URLS} \
+	--image-type=iso9660 --label=GUIX_ENVY_INSTALL \
+	./src/configs/installer.scm
+
+# Works on box as well, to check the config and warm its store.
+envy/system/build: guix
+	RDE_TARGET=envy-system ${GUIX} system \
+	${ENVY_SUBSTITUTE_URLS} \
+	build ${CONFIGS}
+
+# Run as root on the installer, after `make cow-store' and with the new disk
+# mounted at ${ROOT_MOUNT_POINT}.  Fill in the UUIDs in hosts/envy.scm first.
+envy/system/init: guix
+	RDE_TARGET=envy-system ${GUIX} system \
+	${ENVY_SUBSTITUTE_URLS} \
+	init ${CONFIGS} ${ROOT_MOUNT_POINT}
+
+envy/system/reconfigure: guix
+	sudo RDE_TARGET=envy-system ${GUIX} system \
+	${ENVY_SUBSTITUTE_URLS} \
+	reconfigure ${CONFIGS}
+
+envy/home/build: guix
+	RDE_TARGET=envy-home ${GUIX} home \
+	${ENVY_SUBSTITUTE_URLS} \
+	build ${CONFIGS}
+
+envy/home/reconfigure: guix
+	GUILE_AUTO_COMPILE=0 RDE_TARGET=envy-home ${GUIX} home \
+	${ENVY_SUBSTITUTE_URLS} \
+	reconfigure ${CONFIGS}
+
 mintsystem/home/build: guix
 	RDE_TARGET=mintsystem-home ${GUIX} home \
 	build ${CONFIGS}
