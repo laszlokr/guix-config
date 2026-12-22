@@ -8,6 +8,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
   #:use-module (ice-9 match)
+  #:use-module (configs hardening)
   #:use-module (configs hosts box)
   #:use-module (configs hosts shuttle)
   ;; #:use-module (configs hosts mintsystem)  ;; uncomment after filling in UUIDs
@@ -118,10 +119,15 @@
    (features
     (append
      %shuttle-features
-     %laszlokr-features))))
+     (list (feature-hardened-kernel))
+     (remove (lambda (f) (eq? 'kernel (feature-name f)))
+             %laszlokr-features)))))
 
+;; See hardening.scm.  Port 22 is the SSH server declared in hosts/shuttle.scm.
 (define-public shuttle-os
-  (rde-config-operating-system shuttle-config))
+  (harden-operating-system
+   (rde-config-operating-system shuttle-config)
+   #:tcp-ports '(22)))
 
 (define-public shuttle-he
   (fix-feature-loader

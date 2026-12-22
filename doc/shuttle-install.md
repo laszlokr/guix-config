@@ -6,8 +6,9 @@ Manjaro and Pop!_OS partitions gone.
 
 What was tested (22 December 2026, in a UEFI virtual machine with the channel
 pins of that date): the installer image, the partitioning in step 5, and an
-install and boot of a small system using this host's exact disk and bootloader
-definitions.  The full `shuttle` system was built but not booted.  Nothing has run
+install and boot of a small system using this host's exact disk, bootloader and
+hardening definitions.  The full `shuttle` system booted to its login screen in
+a separate virtual machine without the encrypted disk.  Nothing has run
 on the Envy itself yet, so Wi-Fi, graphics and suspend are still open.
 
 Nothing is destroyed before step 5.  Steps marked **[box]** run on `box`,
@@ -258,6 +259,10 @@ passwd laszlokr
 chown -R laszlokr:users /home/laszlokr
 ```
 
+On the first boot, Guix changes the owner of everything in the store before
+`guix-daemon` starts.  Until that finishes, `guix` says it cannot connect; wait
+until `sudo herd status guix-daemon` says it is running.
+
 Log in as `laszlokr`, restore your keys and set up the home environment:
 
 ```sh
@@ -271,6 +276,33 @@ git add src/configs/hosts/shuttle.scm && git commit -S -m "hosts/shuttle: real d
 
 Copy the rest back from `box:envy-backup/` as you need it, and keep that copy
 until you have used the new system for a while.
+
+## 9. Update, and check the hardening
+
+The pinned channels date from 24 August 2026.  Once the system works, move them
+forward and reconfigure; if the result misbehaves, pick the previous generation
+in the GRUB menu.
+
+```sh
+make -B rde/channels-lock.scm
+make shuttle/system/reconfigure
+```
+
+`src/configs/hardening.scm` sets stricter kernel options, loads CPU microcode,
+blocks incoming connections except SSH, and runs `guix-daemon` without root.
+Check that each part arrived:
+
+```sh
+sudo dmesg | grep -i microcode                      # "Updated early" or a revision
+grep . /sys/devices/system/cpu/vulnerabilities/*    # no line should say Vulnerable
+sudo sysctl kernel.kptr_restrict                    # 2
+sudo herd status nftables                           # running
+ls -ld /gnu/store                                   # owned by guix-daemon, not root
+```
+
+What you may notice: `gdb -p` and `strace -p` need `sudo`, network printers are
+no longer discovered automatically, and mobile broadband modems do not work.
+Automatic service discovery (Avahi) and geoclue are removed as well.
 
 ## If it does not boot
 
