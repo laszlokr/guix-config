@@ -11,6 +11,7 @@
   #:use-module (configs hosts box)
   ;; #:use-module (configs hosts mintsystem)  ;; uncomment after filling in UUIDs
   #:use-module (configs hosts reform)
+  #:use-module (configs features loom)
   #:use-module (configs users laszlokr))
 
 ;;; configs
@@ -94,10 +95,17 @@
    (services (map replace-in-service (home-environment-user-services he)))))
 
 ;; box — Minisforum HX90 mini PC, runs full Guix system
+;;
+;; feature-loom adds a "loom" session at the greeter beside sway's (see
+;; features/loom.scm); sway stays the default.  Only on box for now:
+;; Loom has only been built and tried on x86_64.
 (define-public box-config
   (rde-config
    (features
     (append
+     ;; First in the list so that its session comes after sway's: the
+     ;; greeter starts the first session by default.
+     (list (feature-loom))
      %box-features
      %laszlokr-features))))
 
