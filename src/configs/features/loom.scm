@@ -66,7 +66,7 @@
    (channel
     (name 'loom)
     (url "git@github.com:laszlokr/loom.git")
-    (commit "1771dad573c7195280a5606c0f2cb1ec94c69a88"))))
+    (commit "0e80a129dd7ed38c388f3f00925a7eb65f363e88"))))
 
 (define (loom-package channels name)
   (match (lookup-inferior-packages (inferior-for-channels channels) name)
