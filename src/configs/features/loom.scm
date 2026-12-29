@@ -16,6 +16,9 @@
 ;;; reconfigure: for `guix system reconfigure' under sudo that is root, so
 ;;; keep your agent (sudo --preserve-env=SSH_AUTH_SOCK) and make sure
 ;;; root knows github.com's host key.
+;;;
+;;; First day (logging in, back to sway, keys, settings for each app):
+;;; docs/first-day.md in Loom.  Log out of Loom with Super+Space q Ctrl+e.
 
 (define-module (configs features loom)
   #:use-module (rde features)
@@ -63,7 +66,7 @@
    (channel
     (name 'loom)
     (url "git@github.com:laszlokr/loom.git")
-    (commit "c70f1105fa4d10d358b080981483c72fa17e88ef"))))
+    (commit "1771dad573c7195280a5606c0f2cb1ec94c69a88"))))
 
 (define (loom-package channels name)
   (match (lookup-inferior-packages (inferior-for-channels channels) name)
